@@ -88,7 +88,8 @@ export const CONSTRUCTORGROUP = `
 export const METHOD = `
 	(${ ACCESS } ${ OWS })?
 	(${ THIS } ${ OWS })?
-	((${ METH_IMPL } | ${ OPEN } | ${ ABSTRACT }) ${ OWS })?
+	(${ METH_IMPL } ${ OWS })?
+	((${ OPEN } | ${ ABSTRACT }) ${ OWS })?
 	(${ MUTATING } ${ OWS })?
 	(?:${ VAR } ${ OWS })? (?:${ DELIMS.PARAMS_GN[0] } | ${ DELIMS.PARAMS_FN[0] })
 `.replace(/\s+/g, '');
