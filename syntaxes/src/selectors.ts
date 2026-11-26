@@ -27,7 +27,6 @@ export const VARNAME = '\\b[A-Za-z_][A-Za-z0-9_]*\\b';
 export const VAR     = `(?:${ VARNAME }|\'.*\')`;
 
 export const ACCESS     = R.w(R.c('public', 'internal', 'private'));
-export const THIS       = R.w('this');
 export const OPEN       = R.w('open');
 export const ABSTRACT   = R.w('abstract');
 export const WRITABLE   = R.w('mut');
@@ -40,7 +39,7 @@ export const PUN        = '\\$';
 export const OPT        = '\\?';
 export const VARIANCE   = R.c('\\bin\\(out\\)', '\\bout\\(in\\)', '\\(inout\\)', '\\(in\\)', '\\(out\\)', R.w('in'), R.w('out'));
 export const CONSTRAINT = R.w(R.c('narrows', 'widens'));
-export const PERMISSION = R.w(R.c(WRITABLE, 'readonly', 'writeonly', 'guarded', 'veiled'));
+export const PERMISSION = R.w(R.c(WRITABLE, 'readonly', 'writeonly', 'guarded', 'veiled', 'this'));
 export const IMPL       = R.w('impl');
 export const FIELD_IMPL = R.w(R.c(IMPL, 'claim'));
 export const METH_IMPL  = R.w(R.c('override', IMPL, 'claim'));
@@ -68,7 +67,6 @@ export function destructure_selector(prop_delim: string) {
 
 export const FIELD = `
 	(${ ACCESS } ${ OWS })?
-	(${ THIS } ${ OWS })?
 	(${ FIELD_IMPL } ${ OWS })?
 	(${ PERMISSION } ${ OWS })?
 	${ VAR } ${ OWS } (${ OPT } ${ OWS })?
@@ -87,7 +85,6 @@ export const CONSTRUCTORGROUP = `
 
 export const METHOD = `
 	(${ ACCESS } ${ OWS })?
-	(${ THIS } ${ OWS })?
 	(${ METH_IMPL } ${ OWS })?
 	((${ OPEN } | ${ ABSTRACT }) ${ OWS })?
 	(${ MUTATING } ${ OWS })?
@@ -96,7 +93,6 @@ export const METHOD = `
 
 export const METHODGROUP = `
 	(${ ACCESS } ${ OWS })?
-	(${ THIS } ${ OWS })?
 	(${ METH_IMPL } ${ OWS })?
 	(${ OPEN } ${ OWS })?
 	${ VAR } ${ OWS } ${ DELIMS.BLOCK[0] }

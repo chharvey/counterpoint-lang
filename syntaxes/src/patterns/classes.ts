@@ -8,7 +8,6 @@ import {
 	DELIMS,
 	OWS,
 	ACCESS,
-	THIS,
 	OPEN,
 	ABSTRACT,
 	MUTATING,
@@ -147,7 +146,7 @@ export const CONSTRUCTOR_FIELD = {
 	patterns: [
 		{
 			name:  pattern_name('storage.modifier'),
-			match: R.c(ACCESS, THIS, FIELD_IMPL, PERMISSION),
+			match: R.c(ACCESS, FIELD_IMPL, PERMISSION),
 		},
 		annotation(lookaheads([ASSN_START, ',', DELIMS.PARAMS_FN[1]])),
 		assignment(lookaheads([',', DELIMS.PARAMS_FN[1]])),
@@ -174,7 +173,7 @@ export const MEMBER__FIELD = {
 	patterns: [
 		{
 			name:  pattern_name('storage.modifier'),
-			match: R.c(ACCESS, THIS, FIELD_IMPL, PERMISSION),
+			match: R.c(ACCESS, FIELD_IMPL, PERMISSION),
 		},
 		{
 			name:  pattern_name('keyword.other.optional'),
@@ -240,7 +239,7 @@ export const MEMBER__METHOD = {
 	patterns: [
 		{
 			name:  pattern_name('storage.modifier'),
-			match: R.c(ACCESS, THIS, METH_IMPL, OPEN, ABSTRACT, MUTATING),
+			match: R.c(ACCESS, METH_IMPL, OPEN, ABSTRACT, MUTATING),
 		},
 		{
 			name:  pattern_name('keyword.other.optional'),
@@ -263,7 +262,7 @@ export const MEMBER__METHODGROUP = {
 	patterns: [
 		{
 			name:  pattern_name('storage.modifier'),
-			match: R.c(ACCESS, THIS, METH_IMPL, OPEN),
+			match: R.c(ACCESS, METH_IMPL, OPEN),
 		},
 		{include: '#IdentifierProperty'},
 		{
