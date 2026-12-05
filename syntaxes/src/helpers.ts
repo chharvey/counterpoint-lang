@@ -6,15 +6,15 @@ export function pattern_name(name: string) {
 }
 
 export function digits(charclass: string, base = '') {
-	return R.s(base ? R.g(`\\\\${ base }`) : '', R.r0(R.s(charclass, R.o('_'))), charclass);
+	return R.s(base ? R.g(`\\\\${base}`) : '', R.r0(R.s(charclass, R.o('_'))), charclass);
 }
 
 export function lookaheads(aheads: readonly string[] = [], negative = false) {
-	return `(?${ negative ? '!' : '=' }${ R.c(...aheads) })`;
+	return `(?${negative ? '!' : '='}${R.c(...aheads)})`;
 }
 
 export function lookbehinds(behinds: readonly string[] = [], negative = false) {
-	return `(?<${ negative ? '!' : '=' }${ R.c(...behinds) })`;
+	return `(?<${negative ? '!' : '='}${R.c(...behinds)})`;
 }
 
 

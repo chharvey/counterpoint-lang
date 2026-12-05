@@ -75,7 +75,7 @@ export function identifier(patternname = 'variable.other', allow_blank = false) 
 			{include: '#CommentBlock'},
 			{include: '#CommentLine'},
 			{
-				name: pattern_name(`${ patternname }.quoted.single`),
+				name: pattern_name(`${patternname}.quoted.single`),
 				begin: '\'',
 				end:   '\'',
 				captures: {
@@ -84,7 +84,7 @@ export function identifier(patternname = 'variable.other', allow_blank = false) 
 			},
 			{
 				name: pattern_name(patternname),
-				match: R.w(`[A-Za-z][A-Za-z0-9_]*|_[A-Za-z0-9_]${ allow_blank ? '*' : '+' }`),
+				match: R.w(`[A-Za-z][A-Za-z0-9_]*|_[A-Za-z0-9_]${allow_blank ? '*' : '+'}`),
 			},
 			{
 				/* Invalid blank variable used as a reference. */
@@ -255,8 +255,8 @@ export function destructure(subtype: string, identifier_kind: string) {
 		['TypeAlias', 'GenericParameter', 'TypeProperty', 'GenericArgument'].includes(subtype) ? ANNO_START :
 		ASSN_START
 	);
-	return list(pattern_name(`meta.destructure.${ subtype.toLowerCase() }`), DELIMS.DESTRUCT[0], DELIMS.DESTRUCT[1], [
-		{include: `#Destructure${ subtype }`},
+	return list(pattern_name(`meta.destructure.${subtype.toLowerCase()}`), DELIMS.DESTRUCT[0], DELIMS.DESTRUCT[1], [
+		{include: `#Destructure${subtype}`},
 		label(prop_delim),
 		{
 			name: pattern_name('keyword.other.alias'),

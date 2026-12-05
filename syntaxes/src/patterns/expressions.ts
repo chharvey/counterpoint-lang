@@ -122,7 +122,7 @@ export const EXPRESSION__ASSIGNEE = {
 	patterns: [
 		{
 			name:  pattern_name('keyword.operator.punctuation'),
-			match: `\\+\\+|~[~?!]|[?!]${ lookaheads([R.s(OWS, '\\.')]) }`,
+			match: `\\+\\+|~[~?!]|[?!]${lookaheads([R.s(OWS, '\\.')])}`,
 		},
 		{include: '#DestructureAssignment'},
 		{include: '#ExpressionAccess'},

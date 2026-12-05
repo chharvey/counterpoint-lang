@@ -24,7 +24,7 @@ export const DELIMS = {
 export const OWS     = '(?:\\s+|(%%(?:%?[^%])*%%))*';
 export const INT     = '(?:\\+|-)?(?:\\\\[bqsodxz])?[0-9a-z_]+';
 export const VARNAME = '\\b[A-Za-z_][A-Za-z0-9_]*\\b';
-export const VAR     = `(?:${ VARNAME }|\'.*\')`;
+export const VAR     = `(?:${VARNAME}|\'.*\')`;
 
 export const ACCESS     = R.w(R.c('public', 'internal', 'private'));
 export const OPEN       = R.w('open');
@@ -44,8 +44,8 @@ export const IMPL       = R.w('impl');
 export const FIELD_IMPL = R.w(R.c(IMPL, 'claim'));
 export const METH_IMPL  = R.w(R.c('override', IMPL, 'claim'));
 export const CAPTURE    = R.w('with');
-export const ANNO_START = `\\:${ lookaheads(['\\:'], true) }`;
-export const ASSN_START = `=${ lookaheads(['[=>]'], true) }`;
+export const ANNO_START = `\\:${lookaheads(['\\:'], true)}`;
+export const ASSN_START = `=${lookaheads(['[=>]'], true)}`;
 export const THINARROW  = '->';
 export const FATARROW   = '=>';
 export const DOT_ACCESS = '\\.';
@@ -54,46 +54,46 @@ export const BACKSLASH  = '(\\\\)';
 
 export function destructure_selector(prop_delim: string) {
 	return `
-		(?<DestructureLabels>${ DELIMS.DESTRUCT[0] }${ OWS }
+		(?<DestructureLabels>${DELIMS.DESTRUCT[0]}${OWS}
 			(?<DestructureLabel>
-				  (${ VAR } ${ OWS } ${ prop_delim } | ${ PUN })? ${ OWS } ${ VAR }
-				| (${ VAR } ${ OWS } ${ prop_delim })?            ${ OWS } \\g<DestructureLabels>
+				  (${VAR} ${OWS} ${prop_delim} | ${PUN})? ${OWS} ${VAR}
+				| (${VAR} ${OWS} ${prop_delim})?          ${OWS} \\g<DestructureLabels>
 			)
-			(?:${ OWS },${ OWS }\\g<DestructureLabel>)*
-			${ OWS },?
-		${ OWS }${ DELIMS.DESTRUCT[1] })
+			(?:${OWS},${OWS}\\g<DestructureLabel>)*
+			${OWS},?
+		${OWS}${DELIMS.DESTRUCT[1]})
 	`.replace(/\s+/g, '');
 }
 
 export const FIELD = `
-	(${ ACCESS } ${ OWS })?
-	(${ FIELD_IMPL } ${ OWS })?
-	(${ PERMISSION } ${ OWS })?
-	${ VAR } ${ OWS } (${ OPT } ${ OWS })?
-	(?:${ ANNO_START } | ${ ASSN_START })
+	(${ACCESS} ${OWS})?
+	(${FIELD_IMPL} ${OWS})?
+	(${PERMISSION} ${OWS})?
+	${VAR} ${OWS} (${OPT} ${OWS})?
+	(?:${ANNO_START} | ${ASSN_START})
 `.replace(/\s+/g, '');
 
 export const CONSTRUCTOR = `
-	(${ ACCESS } ${ OWS })?
-	(?:\\b new \\b ${ OWS })? ${ DELIMS.PARAMS_FN[0] }
+	(${ACCESS} ${OWS})?
+	(?:\\b new \\b ${OWS})? ${DELIMS.PARAMS_FN[0]}
 `.replace(/\s+/g, '');
 
 export const CONSTRUCTORGROUP = `
-	(${ ACCESS } ${ OWS })?
-	\\b new \\b ${ OWS } ${ DELIMS.BLOCK[0] }
+	(${ACCESS} ${OWS})?
+	\\b new \\b ${OWS} ${DELIMS.BLOCK[0]}
 `.replace(/\s+/g, '');
 
 export const METHOD = `
-	(${ ACCESS } ${ OWS })?
-	(${ METH_IMPL } ${ OWS })?
-	((${ OPEN } | ${ ABSTRACT }) ${ OWS })?
-	(${ MUTATING } ${ OWS })?
-	(?:${ VAR } ${ OWS })? (?:${ DELIMS.PARAMS_GN[0] } | ${ DELIMS.PARAMS_FN[0] })
+	(${ACCESS} ${OWS})?
+	(${METH_IMPL} ${OWS})?
+	((${OPEN} | ${ABSTRACT}) ${OWS})?
+	(${MUTATING} ${OWS})?
+	(?:${VAR} ${OWS})? (?:${DELIMS.PARAMS_GN[0]} | ${DELIMS.PARAMS_FN[0]})
 `.replace(/\s+/g, '');
 
 export const METHODGROUP = `
-	(${ ACCESS } ${ OWS })?
-	(${ METH_IMPL } ${ OWS })?
-	(${ OPEN } ${ OWS })?
-	${ VAR } ${ OWS } ${ DELIMS.BLOCK[0] }
+	(${ACCESS} ${OWS})?
+	(${METH_IMPL} ${OWS})?
+	(${OPEN} ${OWS})?
+	${VAR} ${OWS} ${DELIMS.BLOCK[0]}
 `.replace(/\s+/g, '');
