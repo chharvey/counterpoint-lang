@@ -173,7 +173,7 @@ export const MEMBER__FIELD = {
 	patterns: [
 		{
 			name:  pattern_name('storage.modifier'),
-			match: R.c(ACCESS, FIELD_IMPL, PERMISSION),
+			match: R.c(ACCESS, FIELD_IMPL, ABSTRACT, PERMISSION),
 		},
 		{
 			name:  pattern_name('keyword.other.optional'),

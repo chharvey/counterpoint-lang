@@ -86,6 +86,7 @@ class Foo {
 	private this field: T = 42;
 	impl field: T = 42;
 	claim field: Typ;
+	abstract field: Typ;
 	mut field: T = 42;
 	readonly field: T = 42;
 	writeonly field: T = 42;

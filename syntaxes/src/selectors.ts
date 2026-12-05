@@ -67,7 +67,7 @@ export function destructure_selector(prop_delim: string) {
 
 export const FIELD = `
 	(${ACCESS} ${OWS})?
-	(${FIELD_IMPL} ${OWS})?
+	((${FIELD_IMPL} | ${ABSTRACT}) ${OWS})?
 	(${PERMISSION} ${OWS})?
 	${VAR} ${OWS} (${OPT} ${OWS})?
 	(?:${ANNO_START} | ${ASSN_START})
@@ -85,8 +85,8 @@ export const CONSTRUCTORGROUP = `
 
 export const METHOD = `
 	(${ACCESS} ${OWS})?
-	(${METH_IMPL} ${OWS})?
-	((${OPEN} | ${ABSTRACT}) ${OWS})?
+	((${METH_IMPL} | ${ABSTRACT}) ${OWS})?
+	(${OPEN} ${OWS})?
 	(${MUTATING} ${OWS})?
 	(?:${VAR} ${OWS})? (?:${DELIMS.PARAMS_GN[0]} | ${DELIMS.PARAMS_FN[0]})
 `.replace(/\s+/g, '');
