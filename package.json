@@ -12,7 +12,12 @@
     "url": "https://github.com/chharvey/counterpoint-lang/issues"
   },
   "license": "GPL-3.0-or-later",
-  "author": "Chris Harvey <chrisharvey2pi@gmail.com> (https://chharvey.github.io/)",
+  "author": "Chris Harvey <1362083+chharvey@users.noreply.github.com>",
+  "files": [
+    "./language-configuration.json",
+    "./out/",
+    "./syntaxes/*.tmLanguage.json"
+  ],
   "main": "./out/extension.js",
   "type": "module",
   "repository": {
@@ -20,9 +25,9 @@
     "url": "git+https://github.com/chharvey/counterpoint-lang.git"
   },
   "scripts": {
-    "prebuild": "node syntaxes/src/build.ts",
-    "build": "npx tsc",
-    "deploy:local": "cp -R ./syntaxes/ ~/.vscode/extensions/undefined.counterpoint-lang-1.1.0/syntaxes/",
+    "prebuild": "tsc --project ./syntaxes/src/tsconfig.json && node syntaxes/src/build.ts",
+    "build": "tsc",
+    "deploy:local": "cp -R ./syntaxes/ ~/.vscode/extensions/undefined_publisher.counterpoint-lang-5.0.0/syntaxes/",
     "pack": "vsce package",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
@@ -75,5 +80,8 @@
         "title": "Hello World"
       }
     ]
-  }
+  },
+  "activationEvents": [
+    "onCommand:helloworld.helloWorld"
+  ]
 }
