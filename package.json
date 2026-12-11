@@ -3,8 +3,22 @@
   "displayName": "Counterpoint Language Support",
   "version": "4.1.0",
   "description": "Language support for the Counterpoint programming language.",
-  "type": "module",
+  "keywords": [
+    "Counterpoint",
+    "language"
+  ],
+  "homepage": "https://github.com/chharvey/counterpoint-lang#readme",
+  "bugs": {
+    "url": "https://github.com/chharvey/counterpoint-lang/issues"
+  },
+  "license": "GPL-3.0-or-later",
+  "author": "Chris Harvey <chrisharvey2pi@gmail.com> (https://chharvey.github.io/)",
   "main": "./out/extension.js",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chharvey/counterpoint-lang.git"
+  },
   "scripts": {
     "prebuild": "node syntaxes/src/build.ts",
     "build": "npx tsc",
@@ -12,26 +26,19 @@
     "pack": "vsce package",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
+  "devDependencies": {
+    "@types/node": "^25.0.10",
+    "typescript": "^5.9.3",
+    "vsce": "^2.11.0",
+    "vscode": "^1.1.37"
+  },
   "engines": {
     "vscode": "^1.55.0"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/chharvey/counterpoint-lang.git"
-  },
-  "keywords": [
-    "Counterpoint",
-    "language"
-  ],
+
   "categories": [
     "Programming Languages"
   ],
-  "author": "Chris Harvey <chrisharvey2pi@gmail.com> (https://chharvey.github.io/)",
-  "license": "GPL-3.0-or-later",
-  "bugs": {
-    "url": "https://github.com/chharvey/counterpoint-lang/issues"
-  },
-  "homepage": "https://github.com/chharvey/counterpoint-lang#readme",
   "contributes": {
     "languages": [
       {
@@ -68,11 +75,5 @@
         "title": "Hello World"
       }
     ]
-  },
-  "devDependencies": {
-    "@types/node": "^25.0.10",
-    "typescript": "^5.9.3",
-    "vsce": "^2.11.0",
-    "vscode": "^1.1.37"
   }
 }
