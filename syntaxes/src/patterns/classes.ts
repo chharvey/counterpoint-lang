@@ -7,22 +7,20 @@ import {
 import {
 	DELIMS,
 	OWS,
-	COMP_ACCESS,
-	MEMB_ACCESS,
-	UNFIXED,
-	NOMINAL,
-	MUTABLE,
+	ACCESS,
+	OPEN,
+	ABSTRACT,
+	MUTATING,
+	PUN,
 	OPT,
 	PERMISSION,
 	IMPL,
-	OVR,
-	OVR_CLAIM,
+	FIELD_IMPL,
+	METH_IMPL,
 	CAPTURE,
 	ASSN_START,
 	FATARROW,
-	BLOCK_END,
 	FIELD,
-	FIELD_CONSTRUCTOR,
 	CONSTRUCTOR,
 	CONSTRUCTORGROUP,
 	METHOD,
@@ -30,7 +28,8 @@ import {
 } from '../selectors.ts';
 import {
 	qualified_name,
-	param_label,
+	list,
+	label,
 	annotation,
 	assignment,
 	implicitReturn,
@@ -46,13 +45,14 @@ export const CLASS_HERITAGE = {
 		0: {name: pattern_name('storage.modifier')},
 	},
 	patterns: [
-		{include: '#TypeCall'},
 		{include: '#TypeAccess'},
+		{include: '#TypeCall'},
 		qualified_name('entity.other.inherited-class'),
-		{
-			name: pattern_name('punctuation.separator'),
-			match: ',',
-		},
+		list(pattern_name('meta.heritage.list'), DELIMS.HERITAGE[0], DELIMS.HERITAGE[1], [
+			{include: '#TypeAccess'},
+			{include: '#TypeCall'},
+			qualified_name('entity.other.inherited-class'),
+		]),
 	],
 };
 
@@ -60,7 +60,7 @@ export const CLASS_HERITAGE = {
 export const TYPE__INTERFACE = {
 	name: pattern_name('meta.type.interface'),
 	begin: R.w('interface'),
-	end:   lookbehinds([BLOCK_END]),
+	end:   lookbehinds([DELIMS.BLOCK[1]]),
 	beginCaptures: {
 		0: {name: pattern_name('storage.type')},
 	},
@@ -70,10 +70,6 @@ export const TYPE__INTERFACE = {
 		{include: '#GenericParameters'},
 		{include: '#ClassHeritage'},
 		{include: '#ClassBody'},
-		{
-			name: pattern_name('storage.modifier'),
-			match: R.w('data'),
-		},
 	],
 };
 
@@ -81,7 +77,7 @@ export const TYPE__INTERFACE = {
 export const EXPRESSION__CLASS = {
 	name: pattern_name('meta.expression.class'),
 	begin: R.w('class'),
-	end:   lookbehinds([BLOCK_END]),
+	end:   lookbehinds([DELIMS.BLOCK[1]]),
 	beginCaptures: {
 		0: {name: pattern_name('storage.type')},
 	},
@@ -94,7 +90,7 @@ export const EXPRESSION__CLASS = {
 		{include: '#ClassBody'},
 		{
 			name: pattern_name('storage.modifier'),
-			match: R.w(R.c('final', 'abstract', 'enum', 'data')),
+			match: R.c(OPEN, ABSTRACT, R.w('enum')),
 		},
 	],
 };
@@ -102,8 +98,8 @@ export const EXPRESSION__CLASS = {
 
 export const DECLARATION__CLASS = {
 	name: pattern_name('meta.declaration.class'),
-	begin: lookaheads([R.s(R.o(R.s(COMP_ACCESS, OWS)), R.w('class'))]),
-	end:   lookbehinds([BLOCK_END]),
+	begin: lookaheads([R.s(R.o(R.s(ACCESS, OWS)), R.w('class'))]),
+	end:   lookbehinds([DELIMS.BLOCK[1]]),
 	patterns: [
 		{include: '#GenericParameters'},
 		{include: '#ClassHeritage'},
@@ -115,7 +111,7 @@ export const DECLARATION__CLASS = {
 		},
 		{
 			name:  pattern_name('storage.modifier'),
-			match: R.w(R.c(COMP_ACCESS, 'final', 'abstract', 'enum', 'data', NOMINAL)),
+			match: R.c(ACCESS, OPEN, ABSTRACT, R.w('enum')),
 		},
 		{include: '#IdentifierClass'}, // must come after keywords
 	],
@@ -124,8 +120,8 @@ export const DECLARATION__CLASS = {
 
 export const DECLARATION__INTERFACE = {
 	name: pattern_name('meta.declaration.interface'),
-	begin: lookaheads([R.s(R.o(R.s(COMP_ACCESS, OWS)), R.w('interface'))]),
-	end:   lookbehinds([BLOCK_END]),
+	begin: lookaheads([R.s(R.o(R.s(ACCESS, OWS)), R.w('interface'))]),
+	end:   lookbehinds([DELIMS.BLOCK[1]]),
 	patterns: [
 		{include: '#GenericParameters'},
 		{include: '#ClassHeritage'},
@@ -136,7 +132,7 @@ export const DECLARATION__INTERFACE = {
 		},
 		{
 			name:  pattern_name('storage.modifier'),
-			match: R.w(R.c(COMP_ACCESS, 'data', NOMINAL)),
+			match: ACCESS,
 		},
 		{include: '#IdentifierClass'}, // must come after keywords
 	],
@@ -144,23 +140,25 @@ export const DECLARATION__INTERFACE = {
 
 
 export const CONSTRUCTOR_FIELD = {
-	name: pattern_name('meta.field'),
-	begin: lookaheads([FIELD_CONSTRUCTOR]),
-	end:   lookaheads([',', DELIMS.PARAMS_FN[1]]),
+	name:     pattern_name('meta.field'),
+	begin:    lookaheads([ACCESS]),
+	end:      lookaheads([',', DELIMS.PARAMS_FN[1]]),
 	patterns: [
-		{include: '#DestructureParameter'},
 		{
 			name:  pattern_name('storage.modifier'),
-			match: R.c(MEMB_ACCESS, OVR, PERMISSION, UNFIXED),
+			match: R.c(ACCESS, FIELD_IMPL, PERMISSION),
+		},
+		annotation(lookaheads([ASSN_START, ',', DELIMS.PARAMS_FN[1]])),
+		assignment(lookaheads([',', DELIMS.PARAMS_FN[1]])),
+		{include: '#IdentifierProperty'},
+		{
+			name:  pattern_name('keyword.other.alias'),
+			match: PUN,
 		},
 		{
 			name:  pattern_name('keyword.other.optional'),
 			match: OPT,
 		},
-		param_label(ASSN_START, '#IdentifierProperty'),
-		annotation(lookaheads([ASSN_START, ',', DELIMS.PARAMS_FN[1]])),
-		assignment(ASSN_START, lookaheads([',', DELIMS.PARAMS_FN[1]])),
-		{include: '#IdentifierProperty'},
 	],
 };
 
@@ -175,7 +173,7 @@ export const MEMBER__FIELD = {
 	patterns: [
 		{
 			name:  pattern_name('storage.modifier'),
-			match: R.c(MEMB_ACCESS, OVR_CLAIM, PERMISSION),
+			match: R.c(ACCESS, FIELD_IMPL, ABSTRACT, PERMISSION),
 		},
 		{
 			name:  pattern_name('keyword.other.optional'),
@@ -183,7 +181,7 @@ export const MEMBER__FIELD = {
 		},
 		{include: '#IdentifierProperty'},
 		annotation(lookaheads([ASSN_START, ';'])),
-		assignment(ASSN_START, lookaheads([';'])),
+		assignment(lookaheads([';'])),
 	],
 };
 
@@ -191,11 +189,11 @@ export const MEMBER__FIELD = {
 export const MEMBER__CONSTRUCTOR = {
 	name: pattern_name('meta.constructor'),
 	begin: lookaheads([CONSTRUCTOR]),
-	end:   R.c(lookbehinds([BLOCK_END]), ';'),
+	end:   R.c(lookbehinds([DELIMS.BLOCK[1]]), ';'),
 	patterns: [
 		{
 			name:  pattern_name('storage.modifier'),
-			match: R.w(R.c(MEMB_ACCESS, 'new')),
+			match: R.c(ACCESS, R.w('new')),
 		},
 		{include: '#CommentBlock'},
 		{include: '#CommentLine'},
@@ -208,11 +206,11 @@ export const MEMBER__CONSTRUCTOR = {
 export const MEMBER__CONSTRUCTORGROUP = {
 	name: pattern_name('meta.constructorgroup'),
 	begin: lookaheads([CONSTRUCTORGROUP]),
-	end:   lookbehinds([BLOCK_END]),
+	end:   lookbehinds([DELIMS.BLOCK[1]]),
 	patterns: [
 		{
 			name:  pattern_name('storage.modifier'),
-			match: R.w(R.c(MEMB_ACCESS, 'new')),
+			match: R.c(ACCESS, R.w('new')),
 		},
 		{
 			name: pattern_name('meta.constructorgroupbody'),
@@ -234,14 +232,14 @@ export const MEMBER__CONSTRUCTORGROUP = {
 export const MEMBER__METHOD = {
 	name: pattern_name('meta.method'),
 	begin: lookaheads([METHOD]),
-	end:   R.c(lookbehinds([BLOCK_END]), ';'),
+	end:   R.c(lookbehinds([DELIMS.BLOCK[1]]), ';'),
 	endCaptures: {
 		0: {name: pattern_name('punctuation.delimiter')},
 	},
 	patterns: [
 		{
 			name:  pattern_name('storage.modifier'),
-			match: R.w(R.c(MEMB_ACCESS, OVR_CLAIM, 'final', MUTABLE)),
+			match: R.c(ACCESS, METH_IMPL, OPEN, ABSTRACT, MUTATING),
 		},
 		{
 			name:  pattern_name('keyword.other.optional'),
@@ -260,11 +258,11 @@ export const MEMBER__METHOD = {
 export const MEMBER__METHODGROUP = {
 	name: pattern_name('meta.methodgroup'),
 	begin: lookaheads([METHODGROUP]),
-	end:   lookbehinds([BLOCK_END]),
+	end:   lookbehinds([DELIMS.BLOCK[1]]),
 	patterns: [
 		{
 			name:  pattern_name('storage.modifier'),
-			match: R.w(R.c(MEMB_ACCESS, OVR_CLAIM, 'final')),
+			match: R.c(ACCESS, METH_IMPL, OPEN),
 		},
 		{include: '#IdentifierProperty'},
 		{

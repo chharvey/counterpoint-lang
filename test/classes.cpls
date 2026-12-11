@@ -4,28 +4,26 @@ class _ {}
 public class Foo {}
 internal class Foo {}
 private class Foo {}
-class enum Foo {}
-class final Foo {}
+class open Foo {}
 class abstract Foo {}
-class data Foo {}
-class nominal Foo {}
-class Foo<T> {}
-class Foo<out T> {}
-class Foo<_> {}
-class Foo extends Bar, Diz.<T> {}
-class Foo extends Rec.Bar, Rec.Diz.<Rec.T> {}
-class Foo extends NS::Bar, NS::Diz.<NS::T> {}
-class Foo extends _, Diz.<_> {}
-class Foo impl Bar, Diz.<T> {}
-class Foo impl Rec.Bar, Rec.Diz.<Rec.T> {}
-class Foo impl NS::Bar, NS::Diz.<NS::T> {}
+class abstract enum Foo {}
+class Foo[T] {}
+class Foo[out T] {}
+class Foo[_] {}
+class Foo extends (Bar, Diz[T]) {}
+class Foo extends (Rec.Bar, Rec.Diz[Rec.T]) {}
+class Foo extends (NS::Bar, NS::Diz[NS::T]) {}
+class Foo extends (_, Diz[_]) {}
+class Foo impl (Bar, Diz[T]) {}
+class Foo impl (Rec.Bar, Rec.Diz[Rec.T]) {}
+class Foo impl (NS::Bar, NS::Diz[NS::T]) {}
 class Foo is Qux {}
-class Foo is Rec.Qux.<Rec.T> {}
-class Foo is NS::Qux.<NS::T> {}
-class Foo extends Bar impl Diz.<T> {}
-class Foo extends Bar impl Diz.<T> is Qux {}
+class Foo is Rec.Qux[Rec.T] {}
+class Foo is NS::Qux[NS::T] {}
+class Foo extends Bar impl (Diz[T]) {}
+class Foo extends Bar impl (Diz[T]) is Qux {}
 class Foo with (ref a, b ,) {}
-class Foo<T> extends Bar, Diz.<T> with (a, ref b) {}
+class Foo[T] extends (Bar, Diz[T]) with (a, ref b) {}
 class ClassWithCaptures with (
 	ref a,
 	'b',
@@ -35,17 +33,16 @@ class ClassWithCaptures with (
 
 % class expressions
 val Foo: Class = Object && Class && (class {});
-val Foo: Class = Object && Class && (class enum {});
-val Foo: Class = Object && Class && (class final {});
+val Foo: Class = Object && Class && (class open {});
 val Foo: Class = Object && Class && (class abstract {});
-val Foo: Class = Object && Class && (class data {});
-val Foo: Class = Object && Class && (class <T> extends Bar.<T> {});
-val Foo: Class = Object && Class && (class <in T> extends Bar.<T> {});
-val Foo: Class = Object && Class && (class extends Bar, Diz.<T> {});
-val Foo: Class = Object && Class && (class extends _, Diz.<_> {});
-val Foo: Class = Object && Class && (class impl Bar, Diz.<T> {});
-val Foo: Class = Object && Class && (class extends Bar impl Diz.<T> {});
-val Foo: Class = Object && Class && (class extends Bar.<T> with (a, ref b ,) {});
+val Foo: Class = Object && Class && (class abstract enum {});
+val Foo: Class = Object && Class && (class [T] extends Bar[T] {});
+val Foo: Class = Object && Class && (class [in T] extends Bar[T] {});
+val Foo: Class = Object && Class && (class extends (Bar, Diz[T]) {});
+val Foo: Class = Object && Class && (class extends (_, Diz[_]) {});
+val Foo: Class = Object && Class && (class impl (Bar, Diz[T]) {});
+val Foo: Class = Object && Class && (class extends Bar impl (Diz[T]) {});
+val Foo: Class = Object && Class && (class extends Bar[T] with (a, ref b ,) {});
 val classWithCaptures: Class = class with (
 	a,
 	ref 'b',
@@ -58,26 +55,23 @@ interface Foo {}
 public interface Foo {}
 internal interface Foo {}
 private interface Foo {}
-interface data Foo {}
-interface nominal Foo {}
-interface Foo<T> {}
-interface Foo<out T> {}
-interface Foo extends Bar, Diz.<T> {}
-interface Foo inherits Bar, Diz.<T> {}
-interface _ inherits _, Diz.<_> {}
-interface Foo extends Bar inherits Diz.<T> {}
+interface Foo[T] {}
+interface Foo[out T] {}
+interface Foo extends (Bar, Diz[T]) {}
+interface Foo inherits (Bar, Diz[T]) {}
+interface _ inherits (_, Diz[_]) {}
+interface Foo extends Bar inherits (Diz[T]) {}
 
 
 
 % interface type expressions
 type T = anything & (interface {});
-type T = anything & (interface data {});
-type T = anything & (interface <T> {});
-type T = anything & (interface <in T> {});
-type T = anything & (interface extends Bar, Diz.<T> {});
-type T = anything & (interface inherits Bar, Diz.<T> {});
-type T = anything & (interface inherits _, Diz.<_> {});
-type T = anything & (interface extends Bar inherits Diz.<T> {});
+type T = anything & (interface [T] {});
+type T = anything & (interface [in T] {});
+type T = anything & (interface extends (Bar, Diz[T]) {});
+type T = anything & (interface inherits (Bar, Diz[T]) {});
+type T = anything & (interface inherits (_, Diz[_]) {});
+type T = anything & (interface extends Bar inherits (Diz[T]) {});
 
 
 
@@ -87,13 +81,17 @@ class Foo {
 	public field: T = 42;
 	internal field: T = 42;
 	private field: T = 42;
-	protected field: T = 42;
-	override field: T = 42;
+	public this field: T = 42;
+	internal this field: T = 42;
+	private this field: T = 42;
 	impl field: T = 42;
 	claim field: Typ;
-	const field: T = 42;
+	abstract field: Typ;
+	mut field: T = 42;
 	readonly field: T = 42;
 	writeonly field: T = 42;
+	guarded field: T = 42;
+	veiled field: T = 42;
 	field: Typ = 42;
 
 	public field: T;
@@ -106,26 +104,48 @@ class Foo {
 	public new () {;}
 	internal new () {;}
 	private new () {;}
-	protected new () {;}
 	new (
 		constructor_param: int,
+		mut constructor_param: int,
 		public constructor_field1: int,
 		internal constructor_field2: int,
 		private constructor_field3: int,
-		protected constructor_field4: int,
-		public override constructor_field8: int,
 		public impl constructor_field8: int,
-		public const constructor_field6: int,
+		public claim constructor_field8: int,
 		public readonly constructor_field7: int,
 		public writeonly constructor_field8: int,
+		public mut constructor_field6: int,
+		public guarded constructor_field7: int,
+		public veiled constructor_field8: int,
+		public this constructor_field1: int,
 
-		private mut construtor_field8: int,
-		private construtor_field9= field9: int,
-		private construtor_field10= mut field10: int,
-		private construtor_field11= (field11a, mut field11b): (int, int),
+		public $construtor_field8: int,
+		public impl $construtor_field8: int,
+		public claim $construtor_field8: int,
+		public readonly $construtor_field8: int,
+		public writeonly $construtor_field8: int,
+		public mut $construtor_field8: int,
+		public guarded $construtor_field8: int,
+		public veiled $construtor_field8: int,
+		public this $construtor_field8: int,
+		construtor_field9=  public field9: int,
+		construtor_field10= public impl field10: int,
+		construtor_field10= public claim field10: int,
+		construtor_field10= public readonly field10: int,
+		construtor_field10= public writeonly field10: int,
+		construtor_field10= public mut field10: int,
+		construtor_field10= public guarded field10: int,
+		construtor_field10= public veiled field10: int,
+		construtor_field10= public this field10: int,
 
-		public constructor_field12?: int = 42,
+		public mut constructor_field12?: int = 42,
+		public constructor_field13?: int,
 		public constructor_field13? = 42,
+		public constructor_field13?,
+		constructor_field13= public field13?: int = 42,
+		constructor_field13= public field13?: int,
+		constructor_field13= public field13? = 42,
+		constructor_field13= public field13?,
 	) {;}
 
 	%%
@@ -134,14 +154,13 @@ class Foo {
 	public meth(): void {;}
 	internal meth(): void {;}
 	private meth(): void {;}
-	protected meth(): void {;}
 	override meth(): void {;}
 	impl meth(): void {;}
 	claim meth(): void;
-	final meth(): void {;}
+	open meth(): void {;}
 	mut meth(): void {;}
-	meth<T>(): void {;}
-	meth<out T>(): void {;}
+	meth[T](): void {;}
+	meth[out T](): void {;}
 	meth(x: int): void {;}
 	meth(): void {
 		super; method; this; static;
@@ -149,10 +168,10 @@ class Foo {
 	meth(): int => 42;
 	methReturnsFunc(): \() => int => \() => 42;
 	methReturnsFunc(): \() => (T) => \() => 42;
-	abstractMethod(): void;
+	abstract abstractMethod(): void;
 
 	return(ab: void): void { return (ab); }
-	throw(cd: void): void { throw (cd); }
+	panic(cd: void): void { panic (cd); }
 	if(ef: void): void { if (a + b) then c else d; }
 	unless(gh: void): void { unless (a + b) then c else d; }
 
@@ -161,27 +180,53 @@ class Foo {
 		() {;}
 		(
 			constructor_param: int,
+			mut constructor_param: int,
 			public constructor_field1: int,
 			internal constructor_field2: int,
 			private constructor_field3: int,
-			protected constructor_field4: int,
-			public override constructor_field8: int,
 			public impl constructor_field8: int,
-			public const constructor_field6: int,
+			public claim constructor_field8: int,
 			public readonly constructor_field7: int,
 			public writeonly constructor_field8: int,
+			public mut constructor_field6: int,
+			public guarded constructor_field7: int,
+			public veiled constructor_field8: int,
+			public this constructor_field1: int,
 
-			private mut construtor_field8: int,
-			private construtor_field9= field9: int,
-			private construtor_field10= mut field10: int,
-			private construtor_field11= (field11a, mut field11b): (int, int),
+			public $construtor_field8: int,
+			public impl $construtor_field8: int,
+			public claim $construtor_field8: int,
+			public readonly $construtor_field8: int,
+			public writeonly $construtor_field8: int,
+			public mut $construtor_field8: int,
+			public guarded $construtor_field8: int,
+			public veiled $construtor_field8: int,
+			public this $construtor_field8: int,
+			construtor_field9=  public field9: int,
+			construtor_field10= public impl field10: int,
+			construtor_field10= public claim field10: int,
+			construtor_field10= public readonly field10: int,
+			construtor_field10= public writeonly field10: int,
+			construtor_field10= public mut field10: int,
+			construtor_field10= public guarded field10: int,
+			construtor_field10= public veiled field10: int,
+			construtor_field10= public this field10: int,
+
+			public mut constructor_field12?: int = 42,
+			public constructor_field13?: int,
+			public constructor_field13? = 42,
+			public constructor_field13?,
+			constructor_field13= public field13?: int = 42,
+			constructor_field13= public field13?: int,
+			constructor_field13= public field13? = 42,
+			constructor_field13= public field13?,
 		) {;}
 	}
 
 	public methodGroup {
 		(): void {;}
-		<T>(): void {;}
-		<in T>(): void {;}
+		[T](): void {;}
+		[in T](): void {;}
 		(x: int): void {;}
 		(): void {
 			super; method; this; static;
@@ -189,11 +234,12 @@ class Foo {
 		(): int => 42;
 		(): \() => int => \() => 42;
 		(): \() => (T) => \() => 42;
+		abstract (): void;
 	}
 	override methodGroup { (): void {;} }
 	impl methodGroup { (): void {;} }
 	claim methodGroup { (): void; }
-	final methodGroup { (): void {;} }
+	open methodGroup { (): void {;} }
 	methodGroup { mut (): void {;} }
 }
 
@@ -209,17 +255,17 @@ interface Foo {
 	new (arg: anything);
 
 	mut meth(): void;
-	meth<T>(): void;
-	meth<out T>(): void;
-	_<_>(): void;
+	meth[T](): void;
+	meth[out T](): void;
+	_[_](): void;
 	meth(x: int): void;
 	meth(_: int): void;
 	methReturnsFunc(): \() => int;
 
 	public methodGroup {
 		(): void;
-		<T>(): void;
-		<in T>(): void;
+		[T](): void;
+		[in T](): void;
 		(x: int): void;
 		(): \() => int;
 	}

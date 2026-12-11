@@ -1,16 +1,16 @@
 /** `x` → `(x)` */
 export function g(x: string): string {
-	return `(${ x })`;
+	return `(${x})`;
 }
 
 /** `x` → `(?:x)` */
 function u(x: string): string {
-	return `(?:${ x })`;
+	return `(?:${x})`;
 }
 
 /** `x` → `\b(?:x)\b` */
 export function w(x: string): string {
-	return s('\\b', u(x), '\\b');
+	return `\\b${u(x)}\\b`;
 }
 
 /** `x` → `(?:x)?` */

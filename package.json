@@ -1,35 +1,49 @@
 {
   "name": "counterpoint-lang",
   "displayName": "Counterpoint Language Support",
-  "version": "4.1.0",
+  "version": "5.0.0",
   "description": "Language support for the Counterpoint programming language.",
-  "type": "module",
-  "main": "./out/extension.js",
-  "scripts": {
-    "build": "node syntaxes/src/build.ts && npx tsc",
-    "pack": "vsce package",
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "engines": {
-    "vscode": "^1.55.0"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/chharvey/counterpoint-lang.git"
-  },
   "keywords": [
     "Counterpoint",
     "language"
   ],
-  "categories": [
-    "Programming Languages"
-  ],
-  "author": "Chris Harvey <chrisharvey2pi@gmail.com> (https://chharvey.github.io/)",
-  "license": "GPL-3.0-or-later",
+  "homepage": "https://github.com/chharvey/counterpoint-lang#readme",
   "bugs": {
     "url": "https://github.com/chharvey/counterpoint-lang/issues"
   },
-  "homepage": "https://github.com/chharvey/counterpoint-lang#readme",
+  "license": "GPL-3.0-or-later",
+  "author": "Chris Harvey <1362083+chharvey@users.noreply.github.com>",
+  "files": [
+    "./language-configuration.json",
+    "./out/",
+    "./syntaxes/*.tmLanguage.json"
+  ],
+  "main": "./out/extension.js",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chharvey/counterpoint-lang.git"
+  },
+  "scripts": {
+    "prebuild": "tsc --project ./syntaxes/src/tsconfig.json && node syntaxes/src/build.ts",
+    "build": "tsc",
+    "deploy:local": "cp -R ./syntaxes/ ~/.vscode/extensions/undefined_publisher.counterpoint-lang-5.0.0/syntaxes/",
+    "pack": "vsce package",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "devDependencies": {
+    "@types/node": "^25.0.10",
+    "typescript": "^5.9.3",
+    "vsce": "^2.11.0",
+    "vscode": "^1.1.37"
+  },
+  "engines": {
+    "vscode": "^1.55.0"
+  },
+
+  "categories": [
+    "Programming Languages"
+  ],
   "contributes": {
     "languages": [
       {
@@ -67,10 +81,7 @@
       }
     ]
   },
-  "devDependencies": {
-    "@types/node": "^25.0.10",
-    "typescript": "^5.9.3",
-    "vsce": "^2.11.0",
-    "vscode": "^1.1.37"
-  }
+  "activationEvents": [
+    "onCommand:helloworld.helloWorld"
+  ]
 }

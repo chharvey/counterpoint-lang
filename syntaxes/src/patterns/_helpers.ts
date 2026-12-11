@@ -14,28 +14,23 @@ import {
 	ANNO_START,
 	ASSN_START,
 	FATARROW,
-	destructure_selector,
 } from '../selectors.ts';
 
 
 
-export function keyword(varname = 'variable.language') {
+function keyword(is_type: boolean) {
 	return {
 		patterns: [
-			{
-				name: pattern_name('storage.modifier'),
-				match: R.w('void'),
-			},
 			{
 				name: pattern_name('constant.language'),
 				match: R.w(R.c('null', 'false', 'true')),
 			},
 			{
 				name: pattern_name('support.type'),
-				match: R.w(R.c('nothing', 'bool', 'sym', 'nat', 'int', 'float', 'dec', 'str', 'anything')),
+				match: R.w(R.c('nothing', 'bool', 'sym', 'byte', 'int', 'nat', 'float', 'dec', 'str', 'anything', 'auto')),
 			},
 			{
-				name: pattern_name(varname),
+				name: pattern_name(is_type ? 'support.type' : 'variable.language'),
 				match: R.w(R.c('this', 'static')),
 			},
 			{
@@ -44,20 +39,43 @@ export function keyword(varname = 'variable.language') {
 			},
 			{
 				name: pattern_name('support.class'),
-				match: R.w(R.c('Object', 'Class', 'List', 'Dict', 'Set', 'Map')),
+				match: R.w(R.c(
+					'Null',
+					'Boolean',
+					'Symbol',
+					'Integer',
+					'Natural',
+					'Float',
+					'String',
+					'Object',
+					'List',
+					'Dict',
+					'Set',
+					'Map',
+					'Exception',
+					'Maybe',
+					'None',
+					'Some',
+					'Result',
+					'Fail',
+					'Ok',
+					'Type',
+					'Function',
+					'Class',
+				)),
 			},
 		],
 	};
 }
 
 
-export function identifier(varname = 'variable.other', allow_blank = false) {
+export function identifier(patternname = 'variable.other', allow_blank = false) {
 	return {
 		patterns: [
 			{include: '#CommentBlock'},
 			{include: '#CommentLine'},
 			{
-				name: pattern_name(`${ varname }.quoted.single`),
+				name: pattern_name(`${patternname}.quoted.single`),
 				begin: '\'',
 				end:   '\'',
 				captures: {
@@ -65,8 +83,8 @@ export function identifier(varname = 'variable.other', allow_blank = false) {
 				},
 			},
 			{
-				name: pattern_name(varname),
-				match: R.w(`[A-Za-z][A-Za-z0-9_]*|_[A-Za-z0-9_]${ allow_blank ? '*' : '+' }`),
+				name: pattern_name(patternname),
+				match: R.w(`[A-Za-z][A-Za-z0-9_]*|_[A-Za-z0-9_]${allow_blank ? '*' : '+'}`),
 			},
 			{
 				/* Invalid blank variable used as a reference. */
@@ -78,10 +96,13 @@ export function identifier(varname = 'variable.other', allow_blank = false) {
 }
 
 
-export function qualified_name(varname = 'variable.other') {
+export function qualified_name(is_type_or_patternname: boolean | string) {
 	return {
 		patterns: [
-			identifier(varname),
+			identifier((typeof is_type_or_patternname === 'string'
+				? is_type_or_patternname
+				: is_type_or_patternname ? 'entity.name.type' : 'variable.other'
+			)),
 			{
 				name:  pattern_name('punctuation.separator.namespace'),
 				match: '::',
@@ -91,15 +112,15 @@ export function qualified_name(varname = 'variable.other') {
 }
 
 
-export function unit(varname = 'variable.other') {
+export function unit(is_type: boolean) {
 	return {
 		patterns: [
 			{include: '#Template'},
 			{include: '#String'},
 			{include: '#Number'},
 			{include: '#Symbol'},
-			(varname === 'entity.name.type' ? keyword('support.type') : keyword()),
-			qualified_name(varname),
+			keyword(is_type),
+			qualified_name(is_type),
 			{
 				/*
 				 * Invalid underscores in number literals.
@@ -132,13 +153,23 @@ export function list(name: string, begin: string, end: string, more_patterns: re
 }
 
 
-export function param_label(prop_delim: string, identifier_kind: string) {
+export function label(prop_delim: string, allow_optional: boolean = false) {
 	return {
-		name:        pattern_name('meta.label'),
-		begin:       lookaheads([R.s(VAR, OWS, prop_delim)]),
+		name:  pattern_name('meta.label'),
+		begin: lookaheads([R.s(allow_optional ? R.c(
+			R.s(VAR, OWS),
+			R.s(OPT, OWS),
+			R.s(VAR, OWS, OPT, OWS),
+		) : R.s(VAR, OWS), prop_delim)]),
 		end:         prop_delim,
 		endCaptures: {0: {name: pattern_name('punctuation.delimiter')}},
-		patterns:    [{include: identifier_kind}],
+		patterns: [
+			{include: '#IdentifierProperty'},
+			...(allow_optional ? [{
+				name:  pattern_name('keyword.other.optional'),
+				match: OPT,
+			}] : []),
+		],
 	};
 }
 
@@ -173,7 +204,7 @@ export function annotation(end: string, fn_ret_annot = false) {
 }
 
 
-export function assignment(begin: string, end: string, include = '#Expression') {
+export function assignment(end: string, is_type = false, begin = ASSN_START) {
 	return {
 		name: pattern_name('meta.assignment'),
 		begin,
@@ -182,7 +213,7 @@ export function assignment(begin: string, end: string, include = '#Expression') 
 			0: {name: pattern_name('punctuation.delimiter')},
 		},
 		patterns: [
-			{include},
+			{include: is_type ? '#Type' : '#Expression'},
 		],
 	};
 }
@@ -195,8 +226,8 @@ export function func_heritage(end: string) {
 		end,
 		beginCaptures: {0: {name: pattern_name('storage.modifier')}},
 		patterns: [
-			{include: '#TypeCall'},
 			{include: '#TypeAccess'},
+			{include: '#TypeCall'},
 			qualified_name('entity.other.inherited-class'),
 		],
 	};
@@ -218,101 +249,15 @@ export function implicitReturn(include = '#Expression') {
 }
 
 
-function typePropertyOrGenericArgumentLabel(start: string, close_delim: string, identifier_kind: string, destructure_kind: string) {
-	const end = lookaheads([',', close_delim]);
-	const capture_type = (
-		start === ANNO_START ? annotation(end) :
-		start === ASSN_START ? assignment(ASSN_START, end, '#Type') :
-		{}
-	);
-	return {
-		patterns: [
-			{
-				begin: lookaheads([
-					R.s(PUN, OWS, VAR),
-					R.s(R.o(R.s(VAR, OWS)), R.o(R.s(OPT, OWS)), start),
-				]),
-				end,
-				patterns: [
-					{include: identifier_kind},
-					{
-						name: pattern_name('keyword.other.alias'),
-						match: PUN,
-					},
-					{
-						name:  pattern_name('keyword.other.optional'),
-						match: OPT,
-					},
-					capture_type,
-				],
-			},
-			{
-				begin: lookaheads([R.s(destructure_selector(ANNO_START), OWS, start)]),
-				end,
-				patterns: [
-					{include: destructure_kind},
-					capture_type,
-				],
-			},
-		],
-	};
-}
-export function typeProperty(close_delim: string) {
-	return typePropertyOrGenericArgumentLabel(ANNO_START, close_delim, '#IdentifierProperty', '#DestructureTypeProperty');
-}
-export function genericArgumentLabel() {
-	return typePropertyOrGenericArgumentLabel(ASSN_START, DELIMS.ARGS_GN[1], '#IdentifierParameter', '#DestructureGenericArgument');
-}
-
-
-function propertyOrArgumentLabel(close_delim: string, identifier_kind: string, destructure_kind: string) {
-	const end = lookaheads([',', close_delim]);
-	const capture_expression = assignment(ASSN_START, end);
-	return {
-		patterns: [
-			{
-				begin: lookaheads([
-					R.s(PUN, OWS, VAR),
-					R.s(VAR, OWS, ASSN_START),
-				]),
-				end,
-				patterns: [
-					{include: identifier_kind},
-					{
-						name: pattern_name('keyword.other.alias'),
-						match: PUN,
-					},
-					capture_expression,
-				],
-			},
-			{
-				begin: lookaheads([R.s(destructure_selector(ASSN_START), OWS, ASSN_START)]),
-				end,
-				patterns: [
-					{include: destructure_kind},
-					capture_expression,
-				],
-			},
-		],
-	};
-}
-export function property(close_delim: string) {
-	return propertyOrArgumentLabel(close_delim, '#IdentifierProperty', '#DestructureProperty');
-}
-export function argumentLabel() {
-	return propertyOrArgumentLabel(DELIMS.ARGS_FN[1], '#IdentifierParameter', '#DestructureArgument');
-}
-
-
-export function destructure(subtype: string, identifiers: object) {
+export function destructure(subtype: string, identifier_kind: string) {
 	const prop_delim = (
 		['Variable', 'Parameter', 'Property', 'Argument', 'Assignment'].includes(subtype)      ? ASSN_START :
 		['TypeAlias', 'GenericParameter', 'TypeProperty', 'GenericArgument'].includes(subtype) ? ANNO_START :
 		ASSN_START
 	);
-	return list(pattern_name(`meta.destructure.${ subtype.toLowerCase() }`), DELIMS.DESTRUCT[0], DELIMS.DESTRUCT[1], [
-		{include: `#Destructure${ subtype }`},
-		param_label(prop_delim, '#IdentifierProperty'),
+	return list(pattern_name(`meta.destructure.${subtype.toLowerCase()}`), DELIMS.DESTRUCT[0], DELIMS.DESTRUCT[1], [
+		{include: `#Destructure${subtype}`},
+		label(prop_delim),
 		{
 			name: pattern_name('keyword.other.alias'),
 			match: PUN,
@@ -328,17 +273,15 @@ export function destructure(subtype: string, identifiers: object) {
 				{include: '#ModifiersParameter'},
 			]),
 			annotation(lookaheads([ASSN_START, ',', DELIMS.DESTRUCT[1]])),
-			assignment(ASSN_START, lookaheads([',', DELIMS.DESTRUCT[1]])),
+			assignment(lookaheads([',', DELIMS.DESTRUCT[1]])),
 		] : []),
 		...(['TypeAlias', 'GenericParameter'].includes(subtype) ? [
-			...(subtype === 'TypeAlias' ? [
-				{include: '#ModifiersDeclarationType'},
-			] : [
+			...(subtype === 'GenericParameter' ? [
 				{include: '#ModifiersGenericParameter'},
-			]),
+			] : []),
 			constraint(lookaheads([ASSN_START, ',', DELIMS.DESTRUCT[1]])),
-			assignment(ASSN_START, lookaheads([',', DELIMS.DESTRUCT[1]]), '#Type'),
+			assignment(lookaheads([',', DELIMS.DESTRUCT[1]]), true),
 		] : []),
-		identifiers,
+		{include: identifier_kind},
 	]);
 }

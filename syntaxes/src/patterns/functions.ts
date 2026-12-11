@@ -7,8 +7,7 @@ import {
 import {
 	DELIMS,
 	OWS,
-	VAR,
-	COMP_ACCESS,
+	ACCESS,
 	REF,
 	PUN,
 	OPT,
@@ -17,13 +16,12 @@ import {
 	ANNO_START,
 	ASSN_START,
 	FATARROW,
-	BLOCK_END,
 	BACKSLASH,
 } from '../selectors.ts';
 import {
 	qualified_name,
 	list,
-	param_label,
+	label,
 	constraint,
 	annotation,
 	assignment,
@@ -37,14 +35,14 @@ export const CAPTURES = {
 	name:          pattern_name('meta.capture'),
 	begin:         CAPTURE,
 	end:           lookbehinds([DELIMS.CAPTURES[1]]),
-	beginCaptures: {0: {name: pattern_name('storage.modifier')}},
+	beginCaptures: {0: {name: pattern_name('keyword.control')}},
 	patterns: [
 		list(pattern_name('meta.capture.list'), DELIMS.CAPTURES[0], DELIMS.CAPTURES[1], [
 			{
 				name:  pattern_name('storage.modifier'),
 				match: REF,
 			},
-			qualified_name(),
+			qualified_name(false),
 		]),
 	]
 };
@@ -72,7 +70,7 @@ export const TYPE__FUNCTION = {
 export const EXPRESSION__FUNCTION = {
 	name: pattern_name('meta.expression.func'),
 	begin: R.s(BACKSLASH, lookaheads([R.s(OWS, R.c(DELIMS.PARAMS_GN[0], DELIMS.CAPTURES[0], DELIMS.PARAMS_FN[0]))])),
-	end:   R.c(lookbehinds([BLOCK_END]), FATARROW),
+	end:   R.c(lookbehinds([DELIMS.BLOCK[1]]), FATARROW),
 	beginCaptures: {
 		1: {name: pattern_name('punctuation.delimiter')},
 	},
@@ -93,7 +91,7 @@ export const EXPRESSION__FUNCTION = {
 
 export const DECLARATION__TYPEFUNCTION = {
 	name: pattern_name('meta.declaration.typefunc'),
-	begin: lookaheads([R.s(R.o(R.s(COMP_ACCESS, OWS)), R.w('typefunc'))]),
+	begin: lookaheads([R.s(R.o(R.s(ACCESS, OWS)), R.w('typefunc'))]),
 	end:   ';',
 	endCaptures: {
 		0: {name: pattern_name('punctuation.delimiter')},
@@ -103,7 +101,7 @@ export const DECLARATION__TYPEFUNCTION = {
 		implicitReturn('#Type'),
 		{
 			name:  pattern_name('storage.modifier'),
-			match: COMP_ACCESS,
+			match: ACCESS,
 		},
 		{
 			name: pattern_name('storage.type'),
@@ -116,8 +114,8 @@ export const DECLARATION__TYPEFUNCTION = {
 
 export const DECLARATION__FUNCTION = {
 	name:  pattern_name('meta.declaration.func'),
-	begin: lookaheads([R.s(R.o(R.s(COMP_ACCESS, OWS)), R.w('func'))]),
-	end:   R.c(lookbehinds([BLOCK_END]), ';'),
+	begin: lookaheads([R.s(R.o(R.s(ACCESS, OWS)), R.w('func'))]),
+	end:   R.c(lookbehinds([DELIMS.BLOCK[1]]), ';'),
 	endCaptures: {
 		0: {name: pattern_name('punctuation.delimiter')},
 	},
@@ -128,7 +126,7 @@ export const DECLARATION__FUNCTION = {
 		{include: '#Block'},
 		{
 			name:  pattern_name('storage.modifier'),
-			match: COMP_ACCESS,
+			match: ACCESS,
 		},
 		{
 			name: pattern_name('storage.type'),
@@ -146,37 +144,27 @@ export const GENERIC_PARAMETER_PATTERNS = {
 	patterns: [
 		{include: '#ModifiersGenericParameter'},
 		{include: '#DestructureGenericParameter'},
+		label(ASSN_START),
+		constraint(lookaheads([ASSN_START, ',', DELIMS.PARAMS_GN[1]])),
+		assignment(lookaheads([',', DELIMS.PARAMS_GN[1]]), true),
+		{include: '#IdentifierParameter'},
 		{
-			name: pattern_name('keyword.other.alias'),
+			name:  pattern_name('keyword.other.alias'),
 			match: PUN,
 		},
 		{
 			name:  pattern_name('keyword.other.optional'),
 			match: OPT,
 		},
-		param_label(ASSN_START, '#IdentifierParameter'),
-		constraint(lookaheads([ASSN_START, ',', DELIMS.PARAMS_GN[1]])),
-		assignment(ASSN_START, lookaheads([',', DELIMS.PARAMS_GN[1]]), '#Type'),
-		{include: '#IdentifierParameter'},
 	],
 };
 
 
 export const TYPE_PARAMETER_PATTERNS = {
 	patterns: [
+		label(ANNO_START, true),
 		annotation(lookaheads([',', DELIMS.PARAMS_FN[1]])),
-		{
-			name:  pattern_name('keyword.other.optional'),
-			match: OPT,
-		},
-		{
-			begin: lookaheads([R.s(R.o(R.s(VAR, OWS)), R.o(R.s(OPT, OWS)), ANNO_START)]),
-			end:   lookaheads([OPT, ANNO_START]),
-			patterns: [
-				{include: '#IdentifierParameter'},
-			],
-		},
-		{include: '#Type'}, // must come after `#IdentifierParameter`
+		{include: '#Type'},
 	],
 };
 
@@ -185,17 +173,17 @@ export const PARAMETER_PATTERNS = {
 	patterns: [
 		{include: '#ModifiersParameter'},
 		{include: '#DestructureParameter'},
+		label(ASSN_START),
+		annotation(lookaheads([ASSN_START, ',', DELIMS.PARAMS_FN[1]])),
+		assignment(lookaheads([',', DELIMS.PARAMS_FN[1]])),
+		{include: '#IdentifierParameter'},
 		{
-			name: pattern_name('keyword.other.alias'),
+			name:  pattern_name('keyword.other.alias'),
 			match: PUN,
 		},
 		{
 			name:  pattern_name('keyword.other.optional'),
 			match: OPT,
 		},
-		param_label(ASSN_START, '#IdentifierParameter'),
-		annotation(lookaheads([ASSN_START, ',', DELIMS.PARAMS_FN[1]])),
-		assignment(ASSN_START, lookaheads([',', DELIMS.PARAMS_FN[1]])),
-		{include: '#IdentifierParameter'},
 	],
 };

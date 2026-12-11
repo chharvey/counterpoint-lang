@@ -8,11 +8,11 @@ import {
 	DELIMS,
 	OWS,
 	VAR,
+	OPT,
 	IMPL,
 	ANNO_START,
 	ASSN_START,
 	THINARROW,
-	BLOCK_END,
 } from '../selectors.ts';
 import {
 	annotation,
@@ -61,7 +61,7 @@ export const STATEMENT__SET = {
 	},
 	patterns: [
 		{include: '#ExpressionAssignee'},
-		assignment(R.c(ASSN_START, '(&&|\\|\\||![&|]|[\\^*/+-])='), lookaheads([';'])),
+		assignment(lookaheads([';']), false, R.c(ASSN_START, '(&&|\\|\\||![&|]|[\\^*/+-])=')),
 	],
 };
 
@@ -145,7 +145,7 @@ export const STATEMENT__ITERATION = {
 		},
 		{
 			begin: R.w('do'),
-			end:   lookbehinds([BLOCK_END]),
+			end:   lookbehinds([DELIMS.BLOCK[1]]),
 			beginCaptures: {
 				0: {name: pattern_name('keyword.control')},
 			},
@@ -162,7 +162,7 @@ export const STATEMENT__ITERATION = {
 
 export const STATEMENT__BREAK = {
 	name: pattern_name('meta.statement.break'),
-	begin: R.w(R.c('break', 'skip', 'return', 'throw')),
+	begin: R.w(R.c('break', 'skip', 'return', 'panic')),
 	end:   ';',
 	beginCaptures: {
 		0: {name: pattern_name('keyword.control')},
